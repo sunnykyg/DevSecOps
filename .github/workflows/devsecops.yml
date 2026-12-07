@@ -57,6 +57,20 @@ jobs:
       - name: Clonar repositorio
         uses: actions/checkout@v4
 
+      - name: Diagnóstico seguro de formato de secretos
+        env:
+          KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          SECRET_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+          REGION: ${{ secrets.AWS_REGION }}
+        run: |
+          echo "ACCESS_KEY_ID -> largo: ${#KEY_ID} (esperado 20) | saltos: $(printf '%s' "$KEY_ID" | wc -l)"
+          [[ "$KEY_ID" == ASIA* ]] && echo "ACCESS_KEY_ID prefijo ASIA: OK" || echo "ACCESS_KEY_ID prefijo ASIA: ERROR"
+          echo "SECRET_ACCESS_KEY -> largo: ${#SECRET_KEY} (esperado 40) | saltos: $(printf '%s' "$SECRET_KEY" | wc -l)"
+          echo "SESSION_TOKEN -> largo: ${#SESSION_TOKEN} (esperado mayor a 300) | saltos: $(printf '%s' "$SESSION_TOKEN" | wc -l)"
+          echo "AWS_REGION -> largo: ${#REGION} (esperado 9) | saltos: $(printf '%s' "$REGION" | wc -l)"
+          [[ "$REGION" == "us-east-1" ]] && echo "AWS_REGION exacto: OK" || echo "AWS_REGION exacto: ERROR"
+
       - name: Configurar credenciales de AWS Academy
         uses: aws-actions/configure-aws-credentials@v4
         with:
