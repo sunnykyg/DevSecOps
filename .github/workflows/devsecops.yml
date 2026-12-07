@@ -36,22 +36,18 @@ jobs:
           docker build -t logixportal:latest ./frontend
 
       - name: "Gate 3a - Trivy (Backend LogixPay-API)"
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: "logixpay-api:latest"
-          format: "table"
-          exit-code: "1"
-          ignore-unfixed: true
-          severity: "CRITICAL"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:latest image \
+            --exit-code 1 --ignore-unfixed --severity CRITICAL \
+            logixpay-api:latest
 
       - name: "Gate 3b - Trivy (Frontend LogixPortal)"
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: "logixportal:latest"
-          format: "table"
-          exit-code: "1"
-          ignore-unfixed: true
-          severity: "CRITICAL"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:latest image \
+            --exit-code 1 --ignore-unfixed --severity CRITICAL \
+            logixportal:latest
 
   deploy-aws:
     name: "Despliegue Automatizado AWS CloudFormation"
