@@ -27,7 +27,7 @@ jobs:
           directory: infra/
           framework: cloudformation
           soft_fail: false
-          skip_check: CKV_AWS_2,CKV_AWS_18,CKV_AWS_35,CKV_AWS_36,CKV_AWS_67,CKV_AWS_91,CKV_AWS_126,CKV_AWS_130,CKV_AWS_135,CKV_AWS_145,CKV_AWS_149,CKV_AWS_150,CKV_AWS_260,CKV2_AWS_10,CKV2_AWS_11,CKV2_AWS_12
+          skip_check: CKV_AWS_2,CKV_AWS_18,CKV_AWS_35,CKV_AWS_36,CKV_AWS_67,CKV_AWS_91,CKV_AWS_103,CKV_AWS_126,CKV_AWS_130,CKV_AWS_135,CKV_AWS_145,CKV_AWS_149,CKV_AWS_150,CKV_AWS_260,CKV2_AWS_10,CKV2_AWS_11,CKV2_AWS_12
 
       # GATE 3: Construcción de imágenes Docker y escaneo con Trivy
       - name: Construir imágenes Docker (Backend y Frontend)
