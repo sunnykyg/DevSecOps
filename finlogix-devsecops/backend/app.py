@@ -9,7 +9,7 @@ def get_app_secret():
     secret_name = os.environ.get("SECRET_NAME")
     region = os.environ.get("AWS_REGION", "us-east-1")
     if not secret_name:
-        return {"api_user": "admin", "api_token": "dev-fallback"}
+        raise RuntimeError("Variable de entorno SECRET_NAME no configurada")
     client = boto3.client("secretsmanager", region_name=region)
     resp = client.get_secret_value(SecretId=secret_name)
     return json.loads(resp["SecretString"])
@@ -23,14 +23,14 @@ def login():
     data = request.get_json(silent=True) or {}
     secret = get_app_secret()
     if data.get("username") == secret.get("username") and data.get("password") == secret.get("password"):
-        return jsonify({"token": secret.get("api_token"), "message": "Autenticación exitosa"}), 200
+        return jsonify({"token": secret.get("password"), "message": "Autenticación exitosa"}), 200
     return jsonify({"error": "Credenciales inválidas"}), 401
 
 @app.route("/api/v1/liquidaciones", methods=["GET"])
 def liquidaciones():
     auth_header = request.headers.get("Authorization", "")
     secret = get_app_secret()
-    expected = f"Bearer {secret.get('api_token')}"
+    expected = f"Bearer {secret.get('password')}"
     if auth_header != expected:
         return jsonify({"error": "No autorizado"}), 401
 
