@@ -15,7 +15,7 @@ Parameters:
     Default: "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 
 Resources:
-  # ==================== RED (VPC 10.20.0.0/16 - 2 AZs) ====================
+  # red VPC 10.20.0.0/16
   FinLogixVPC:
     Type: AWS::EC2::VPC
     Properties:
@@ -86,7 +86,7 @@ Resources:
       SubnetId: !Ref PublicSubnetB
       RouteTableId: !Ref PublicRouteTable
 
-  # ==================== SECURITY GROUPS ENCADENADOS ====================
+  # grupo de segurida
   AlbSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -116,7 +116,7 @@ Resources:
           SourceSecurityGroupId: !Ref AlbSecurityGroup
           Description: "Backend solo desde ALB"
 
-  # ==================== SECRETOS, S3 Y AUDITORIA ====================
+  # secreto s3 y auditorias
   AppSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
@@ -177,7 +177,7 @@ Resources:
       IsMultiRegionTrail: false
       IncludeGlobalServiceEvents: true
 
-  # ==================== ALB Y TARGET GROUPS ====================
+  # ALB 
   ApplicationLoadBalancer:
     Type: AWS::ElasticLoadBalancingV2::LoadBalancer
     Properties:
@@ -257,7 +257,7 @@ Resources:
         - Type: forward
           TargetGroupArn: !Ref BackendTargetGroup
 
-  # ==================== NODOS DE COMPUTO (1 POR AZ) ====================
+  # nodos de computo
   AppNodeA:
     Type: AWS::EC2::Instance
     Properties:
