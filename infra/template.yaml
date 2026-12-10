@@ -98,12 +98,6 @@ Resources:
           ToPort: 80
           CidrIp: "0.0.0.0/0"
           Description: "HTTP publico al balanceador"
-        # PRUEBA TEMPORAL CHECKOV (borrar despues de tomar la captura)
-        - IpProtocol: tcp
-          FromPort: 22
-          ToPort: 22
-          CidrIp: "0.0.0.0/0"
-          Description: "SSH publico de prueba para Gate 2 Checkov"
 
   AppSecurityGroup:
     Type: AWS::EC2::SecurityGroup
