@@ -282,4 +282,65 @@ Resources:
         Fn::Base64: !Sub |
           #!/bin/bash
           set -e
-          dnf update
+          dnf update -y
+          dnf install -y docker git
+          systemctl enable --now docker
+          git clone ${RepoUrl} /opt/finlogix
+          cd /opt/finlogix/backend
+          docker build -t logixpay-api .
+          docker run -d --restart always --name backend -p 5000:5000 \
+            -e SECRET_NAME="${AppSecret}" \
+            -e AWS_REGION="${AWS::Region}" \
+            logixpay-api
+          cd /opt/finlogix/frontend
+          docker build -t logixportal .
+          docker run -d --restart always --name frontend -p 8080:8080 logixportal
+
+  AppNodeB:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.micro
+      SubnetId: !Ref PublicSubnetB
+      SecurityGroupIds:
+        - !Ref AppSecurityGroup
+      IamInstanceProfile: !Ref InstanceProfileName
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 10
+            VolumeType: gp3
+            Encrypted: true
+      Tags:
+        - Key: Name
+          Value: FinLogix-Node-AZ-B
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -e
+          dnf update -y
+          dnf install -y docker git
+          systemctl enable --now docker
+          git clone ${RepoUrl} /opt/finlogix
+          cd /opt/finlogix/backend
+          docker build -t logixpay-api .
+          docker run -d --restart always --name backend -p 5000:5000 \
+            -e SECRET_NAME="${AppSecret}" \
+            -e AWS_REGION="${AWS::Region}" \
+            logixpay-api
+          cd /opt/finlogix/frontend
+          docker build -t logixportal .
+          docker run -d --restart always --name frontend -p 8080:8080 logixportal
+
+Outputs:
+  AlbDnsName:
+    Description: "DNS publico del Application Load Balancer"
+    Value: !Sub "http://${ApplicationLoadBalancer.DNSName}"
+  SecretArn:
+    Description: "ARN del secreto generado en AWS Secrets Manager"
+    Value: !Ref AppSecret
+  AuditBucketName:
+    Description: "Bucket S3 cifrado y versionado para respaldos y auditoria"
+    Value: !Ref AuditBackupBucket
